@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solar Colonies</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background: 
+                radial-gradient(ellipse at top, rgba(29, 39, 54, 0.8) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom, rgba(42, 67, 101, 0.6) 0%, transparent 50%),
+                linear-gradient(135deg, #0c0c1e 0%, #1a1a3e 25%, #2d1b69 50%, #1a1a3e 75%, #0c0c1e 100%);
+            color: #e0e0ff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: 
+                linear-gradient(135deg, rgba(0, 0, 0, 0.4) 0%, rgba(74, 144, 226, 0.1) 50%, rgba(0, 0, 0, 0.4) 100%),
+                url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(74,144,226,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+            padding: 20px;
+            border-radius: 20px;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+            box-shadow: 
+                0 0 40px rgba(74, 144, 226, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-family: 'Orbitron', monospace;
+            font-size: 3em;
+            font-weight: 900;
+            background: linear-gradient(45deg, #4a90e2, #74b9ff, #0984e3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(74, 144, 226, 0.5);
+            animation: titlePulse 3s ease-in-out infinite;
+        }
+
+        @keyframes titlePulse {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.2); }
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            background: linear-gradient(135deg, rgba(74, 144, 226, 0.2), rgba(116, 185, 255, 0.1));
+            border: 1px solid rgba(74, 144, 226, 0.5);
+            color: #e0e0ff;
+            padding: 12px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-tab::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-tab:hover::before, .nav-tab.active::before {
+            left: 100%;
+        }
+
+        .nav-tab:hover, .nav-tab.active {
+            background: linear-gradient(135deg, #4a90e2, #74b9ff);
+            color: white;
+            box-shadow: 
+                0 5px 20px rgba(74, 144, 226, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .resources {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .resource {
+            background: 
+                linear-gradient(135deg, rgba(0, 0, 0, 0.6), rgba(74, 144, 226, 0.1)),
+                url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><defs><pattern id="hexagon" width="30" height="30" patternUnits="userSpaceOnUse"><polygon points="15,5 25,10 25,20 15,25 5,20 5,10" fill="none" stroke="rgba(74,144,226,0.1)" stroke-width="0.5"/></pattern></defs><rect width="60" height="60" fill="url(%23hexagon)"/></svg>');
+            padding: 15px 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(74, 144, 226, 0.3);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+        }
+
+        .resource::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(transparent, rgba(74, 144, 226, 0.1), transparent);
+            animation: resourceRotate 10s linear infinite;
+            z-index: 0;
+        }
+
+        .resource > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .resource:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(74, 144, 226, 0.3);
+        }
+
+        @keyframes resourceRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .resource-name {
+            font-size: 0.9em;
+            color: #b3b3cc;
+            margin-bottom: 8px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .resource-value {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.6em;
+            font-weight: 700;
+            color: #74b9ff;
+            text-shadow: 0 0 10px rgba(116, 185, 255, 0.5);
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Overview Screen Enhancements */
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .overview-card {
+            background: 
+                linear-gradient(135deg, rgba(0, 0, 0, 0.4), rgba(74, 144, 226, 0.05)),
+                url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="2" fill="rgba(74,144,226,0.1)"/><circle cx="20" cy="20" r="1" fill="rgba(74,144,226,0.05)"/><circle cx="80" cy="30" r="1.5" fill="rgba(74,144,226,0.08)"/><circle cx="30" cy="80" r="1" fill="rgba(74,144,226,0.06)"/></svg>');
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid rgba(74, 144, 226, 0.3);
+            backdrop-filter: blur(10px);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .overview-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #74b9ff, transparent);
+            animation: cardScan 3s ease-in-out infinite;
+        }
+
+        @keyframes cardScan {
+            0%, 100% { transform: translateX(-100%); }
+            50% { transform: translateX(100%); }
+        }
+
+        .overview-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(74, 144, 226, 0.2);
+            border-color: rgba(74, 144, 226, 0.6);
+        }
+
+        .overview-card h3 {
+            color: #74b9ff;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+        }
+
+        /* Enhanced Colonies Display */
+        .colonies-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .colony-card {
+            background: 
+                linear-gradient(135deg, rgba(0, 0, 0, 0.6), rgba(74, 144, 226, 0.05)),
+                url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><pattern id="circuit" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 20 L20 20 M20 0 L20 40 M20 20 L40 20" stroke="rgba(74,144,226,0.1)" stroke-width="0.5" fill="none"/></pattern></defs><rect width="200" height="200" fill="url(%23circuit)"/></svg>');
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid rgba(116, 185, 255, 0.3);
+            transition: all 0.4s ease;
+            position: relative;
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+        }
+
+        .colony-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 30%, rgba(74, 144, 226, 0.03) 50%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .colony-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(74, 144, 226, 0.3);
+            border-color: rgba(116, 185, 255, 0.8);
+        }
+
+        .colony-card.primary {
+            border-color: rgba(255, 107, 107, 0.6);
+            box-shadow: 0 0 25px rgba(255, 107, 107, 0.3);
+        }
+
+        .colony-card.dome-city {
+            border-color: rgba(78, 205, 196, 0.6);
+            box-shadow: 0 0 25px rgba(78, 205, 196, 0.2);
+        }
+
+        .colony-card.asteroid {
+            border-color: rgba(149, 165, 166, 0.6);
+            box-shadow: 0 0 25px rgba(149, 165, 166, 0.2);
+        }
+
+        .colony-image {
+            width: 100%;
+            height: 120px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #2d3748, #4a5568);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .colony-image.primary {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+        }
+
+        .colony-image.dome-city {
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+        }
+
+        .colony-image.asteroid {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+        }
+
+        .colony-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shine 3s ease-in-out infinite;
+        }
+
+        @keyframes shine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .colony-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .stat {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(74, 144, 226, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .stat:hover {
+            background: rgba(74, 144, 226, 0.1);
+            border-color: rgba(74, 144, 226, 0.4);
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #74b9ff;
+            text-shadow: 0 0 5px rgba(116, 185, 255, 0.3);
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: #b3b3cc;
+            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Enhanced Solar System */
+        .solar-system {
+            position: relative;
+            width: 100%;
+            height: 700px;
+            background: 
+                radial-gradient(ellipse at center, rgba(255, 215, 0, 0.1) 0%, rgba(255, 140, 0, 0.05) 10%, transparent 25%),
+                radial-gradient(circle at 20% 80%, rgba(74, 144, 226, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(116, 185, 255, 0.05) 0%, transparent 50%),
+                linear-gradient(135deg, rgba(0, 0, 0, 0.8), rgba(13, 13, 30, 0.9));
+            border-radius: 25px;
+            border: 2px solid rgba(74, 144, 226, 0.3);
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+        }
+
+        .sun {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50px;
+            height: 50px;
+            background: 
+                radial-gradient(circle at 30% 30%, #fff, #ffd700 30%, #ff8c00 60%, #ff6347 100%);
+            border-radius: 50%;
+            box-shadow: 
+                0 0 50px #ffd700,
+                0 0 100px rgba(255, 215, 0, 0.5),
+                0 0 150px rgba(255, 140, 0, 0.3);
+            animation: sunPulse 4s ease-in-out infinite;
+        }
+
+        @keyframes sunPulse {
+            0%, 100% { 
+                transform: translate(-50%, -50%) scale(1);
+                box-shadow: 
+                    0 0 50px #ffd700,
+                    0 0 100px rgba(255, 215, 0, 0.5),
+                    0 0 150px rgba(255, 140, 0, 0.3);
+            }
+            50% { 
+                transform: translate(-50%, -50%) scale(1.15);
+                box-shadow: 
+                    0 0 70px #ffd700,
+                    0 0 140px rgba(255, 215, 0, 0.7),
+                    0 0 200px rgba(255, 140, 0, 0.5);
+            }
+        }
+
+        .planet {
+            position: absolute;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: inset -5px -5px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .planet:hover {
+            transform: scale(1.3);
+            z-index: 10;
+        }
+
+        .planet.earth {
+            width: 28px;
+            height: 28px;
+            background: 
+                radial-gradient(circle at 30% 30%, #87CEEB, #4a90e2 40%, #357abd 70%, #2c5aa0 100%);
+            top: 35%;
+            left: 20%;
+            box-shadow: 
+                inset -3px -3px 8px rgba(0, 0, 0, 0.3),
+                0 0 15px rgba(74, 144, 226, 0.4);
+            animation: planetOrbit 20s linear infinite;
+        }
+
+        .planet.mars {
+            width: 25px;
+            height: 25px;
+            background: 
+                radial-gradient(circle at 40% 30%, #ff6b47, #e74c3c 50%, #c0392b 80%);
+            top: 25%;
+            right: 25%;
+            box-shadow: 
+                inset -3px -3px 8px rgba(0, 0, 0, 0.4),
+                0 0 12px rgba(231, 76, 60, 0.4);
+            animation: planetOrbit 35s linear infinite reverse;
+        }
+
+        .planet.jupiter {
+            width: 45px;
+            height: 45px;
+            background: 
+                linear-gradient(45deg, #f39c12 0%, #e67e22 25%, #d35400 50%, #e67e22 75%, #f39c12 100%);
+            bottom: 15%;
+            right: 12%;
+            box-shadow: 
+                inset -5px -5px 12px rgba(0, 0, 0, 0.4),
+                0 0 20px rgba(243, 156, 18, 0.4);
+            animation: planetOrbit 60s linear infinite;
+        }
+
+        @keyframes planetOrbit {
+            0% { filter: brightness(0.8); }
+            50% { filter: brightness(1.2); }
+            100% { filter: brightness(0.8); }
+        }
+
+        .colony-marker {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: 
+                radial-gradient(circle, #4ecdc4, #45b7aa);
+            border-radius: 50%;
+            border: 2px solid rgba(78, 205, 196, 0.8);
+            animation: colonyBlink 2s ease-in-out infinite;
+            box-shadow: 0 0 10px rgba(78, 205, 196, 0.6);
+        }
+
+        @keyframes colonyBlink {
+            0%, 100% { 
+                opacity: 1; 
+                transform: scale(1);
+                box-shadow: 0 0 10px rgba(78, 205, 196, 0.6);
+            }
+            50% { 
+                opacity: 0.6; 
+                transform: scale(1.2);
+                box-shadow: 0 0 20px rgba(78, 205, 196, 1);
+            }
+        }
+
+        /* Enhanced Mission Cards */
+        .missions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 25px;
+        }
+
+        .mission-card {
+            background: 
+                linear-gradient(135deg, rgba(0, 0, 0, 0.6), rgba(74, 144, 226, 0.05)),
+                url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><polygon points="50,10 61,35 90,35 69,57 79,82 50,70 21,82 31,57 10,35 39,35" fill="none" stroke="rgba(74,144,226,0.1)" stroke-width="0.5"/></svg>');
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid rgba(74, 144, 226, 0.3);
+            position: relative;
+            transition: all 0.4s ease;
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+        }
+
+        .mission-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #74b9ff, transparent);
+            transition: left 0.5s ease;
+        }
+
+        .mission-card:hover::before {
+            left: 100%;
+        }
+
+        .mission-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(74, 144, 226, 0.3);
+            border-color: rgba(116, 185, 255, 0.6);
+        }
+
+        .mission-card.active {
+            border-color: rgba(243, 156, 18, 0.8);
+            box-shadow: 0 0 30px rgba(243, 156, 18, 0.3);
+            animation: missionActive 2s ease-in-out infinite;
+        }
+
+        @keyframes missionActive {
+            0%, 100% { box-shadow: 0 0 30px rgba(243, 156, 18, 0.3); }
+            50% { box-shadow: 0 0 50px rgba(243, 156, 18, 0.5); }
+        }
+
+        .mission-card.completed {
+            border-color: rgba(78, 205, 196, 0.8);
+            box-shadow: 0 0 25px rgba(78, 205, 196, 0.4);
+        }
+
+        .mission-image {
+            width: 100%;
+            height: 100px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5em;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mission-image.survey {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .mission-image.mining {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .mission-image.energy {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .mission-image.alien {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+
+        .mission-image.exploration {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+        }
+
+        /* Enhanced Buttons */
+        .btn {
+            background: linear-gradient(135deg, #4a90e2, #357abd);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            font-family: 'Exo 2', sans-serif;
+            font-size: 1em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(74, 144, 226, 0.4);
+        }
+
+        .btn:disabled {
+            background: linear-gradient(135deg, #666, #555);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn.research { 
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+        }
+        .btn.expedition { 
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+        .btn.scavenge { 
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+        }
+        .btn.success { 
+            background: linear-gradient(135deg, #4ecdc4, #45b7aa);
+        }
+
+        /* Particle Effects */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: radial-gradient(circle, rgba(116, 185, 255, 0.8), transparent);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { 
+                transform: translateY(0px) rotate(0deg); 
+                opacity: 0;
+            }
+            10%, 90% { 
+                opacity: 1;
+            }
+            50% { 
+                transform: translateY(-100px) rotate(180deg); 
+            }
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s ease-in-out infinite;
+        }
+
+        .star.small {
+            width: 1px;
+            height: 1px;
+        }
+
+        .star.medium {
+            width: 2px;
+            height: 2px;
+        }
+
+        .star.large {
+            width: 3px;
+            height: 3px;
+            box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .notifications {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            max-width: 350px;
+        }
+
+        .notification {
+            background: linear-gradient(135deg, rgba(74, 144, 226, 0.95), rgba(116, 185, 255, 0.9));
+            color: white;
+            padding: 20px 25px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            animation: slideIn 0.5s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(74, 144, 226, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .notification::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, #74b9ff, #0984e3);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%) scale(0.8); opacity: 0; }
+            to { transform: translateX(0) scale(1); opacity: 1; }
+        }
+
+        .achievement {
+            background: linear-gradient(135deg, rgba(243, 156, 18, 0.95), rgba(241, 196, 15, 0.9)) !important;
+            border-left: 4px solid #f1c40f !important;
+        }
+
+        .achievement::before {
+            background: linear-gradient(to bottom, #f39c12, #e67e22) !important;
+        }
+
+        /* Research Tree Enhancements */
+        .research-tree {
+            background: 
+                linear-gradient(135deg, rgba(0, 0, 0, 0.3), rgba(74, 144, 226, 0.05)),
+                url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M10,10 L90,10 L90,90 L10,90 Z M30,30 L70,30 L70,70 L30,70 Z" fill="none" stroke="rgba(74,144,226,0.1)" stroke-width="0.5"/></svg>');
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid rgba(74, 144, 226, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .research-item {
+            background: 
+                linear-gradient(135deg, rgba(0, 0, 0, 0.6), rgba(74, 144, 226, 0.05));
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            border-left: 4px solid #4a90e2;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .research-item::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 0;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(74, 144, 226, 0.1));
+            transition: width 0.3s ease;
+        }
+
+        .research-item:hover::after {
+            width: 100%;
+        }
+
+        .research-item:hover {
+            background: linear-gradient(135deg, rgba(74, 144, 226, 0.1), rgba(116, 185, 255, 0.05));
+            transform: translateX(10px);
+            box-shadow: 0 8px 25px rgba(74, 144, 226, 0.2);
+        }
+
+        .research-item.completed {
+            border-left-color: #4ecdc4;
+            background: linear-gradient(135deg, rgba(78, 205, 196, 0.1), rgba(69, 183, 170, 0.05));
+        }
+
+        .research-item.locked {
+            border-left-color: #666;
+            background: linear-gradient(135deg, rgba(102, 102, 102, 0.1), rgba(85, 85, 85, 0.05));
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .research-title {
+            font-family: 'Orbitron', monospace;
+            font-weight: bold;
+            color: #74b9ff;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+
+        .research-cost {
+            color: #f39c12;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        /* Progress Bars */
+        .progress-bar {
+            background: rgba(0, 0, 0, 0.4);
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 12px 0;
+            border: 1px solid rgba(74, 144, 226, 0.2);
+        }
+
+        .progress-fill, .mission-progress-fill {
+            background: linear-gradient(90deg, #4a90e2, #74b9ff, #0984e3);
+            height: 100%;
+            transition: width 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill::after, .mission-progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: progressShine 2s ease-in-out infinite;
+        }
+
+        @keyframes progressShine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .mission-progress {
+            background: rgba(0, 0, 0, 0.4);
+            height: 8px;
+            border-radius: 4px;
+            margin: 15px 0;
+            overflow: hidden;
+            border: 1px solid rgba(74, 144, 226, 0.2);
+        }
+
+        .mission-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .mission-title {
+            font-family: 'Orbitron', monospace;
+            font-weight: bold;
+            color: #74b9ff;
+            font-size: 1.2em;
+        }
+
+        .mission-difficulty {
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.75em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .mission-difficulty.easy {
+            background: linear-gradient(135deg, rgba(46, 204, 113, 0.3), rgba(39, 174, 96, 0.2));
+            color: #2ecc71;
+            border: 1px solid rgba(46, 204, 113, 0.5);
+        }
+
+        .mission-difficulty.medium {
+            background: linear-gradient(135deg, rgba(243, 156, 18, 0.3), rgba(230, 126, 34, 0.2));
+            color: #f39c12;
+            border: 1px solid rgba(243, 156, 18, 0.5);
+        }
+
+        .mission-difficulty.hard {
+            background: linear-gradient(135deg, rgba(231, 76, 60, 0.3), rgba(192, 57, 43, 0.2));
+            color: #e74c3c;
+            border: 1px solid rgba(231, 76, 60, 0.5);
+        }
+
+        .mission-difficulty.expert {
+            background: linear-gradient(135deg, rgba(155, 89, 182, 0.3), rgba(142, 68, 173, 0.2));
+            color: #9b59b6;
+            border: 1px solid rgba(155, 89, 182, 0.5);
+        }
+
+        .mission-rewards {
+            display: flex;
+            gap: 12px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .reward {
+            background: linear-gradient(135deg, rgba(74, 144, 226, 0.3), rgba(116, 185, 255, 0.2));
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+            border: 1px solid rgba(74, 144, 226, 0.4);
+            color: #74b9ff;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .nav-tabs {
+                justify-content: center;
+                gap: 8px;
+            }
+            
+            .nav-tab {
+                padding: 10px 15px;
+                font-size: 0.85em;
+            }
+            
+            .overview-grid,
+            .colonies-container,
+            .missions-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .research-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .solar-system {
+                height: 500px;
+            }
+            
+            .resources {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header {
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .nav-tab {
+                padding: 8px 12px;
+                font-size: 0.8em;
+            }
+            
+            .resources {
+                grid-template-columns: 1fr;
+            }
+            
+            .solar-system {
+                height: 400px;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(74, 144, 226, 0.3);
+            border-radius: 50%;
+            border-top-color: #74b9ff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+            cursor: help;
+        }
+
+        .tooltip:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.8em;
+            white-space: nowrap;
+            z-index: 1000;
+            border: 1px solid rgba(74, 144, 226, 0.3);
+        }
+
+        .tooltip:hover::before {
+            content: '';
+            position: absolute;
+            bottom: 120%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-top: 5px solid rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    <div class="stars" id="stars"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>🚀 SOLAR COLONIES</h1>
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-screen="overview" onclick="switchScreen('overview', this)">📊 Overview</button>
+                <button class="nav-tab" data-screen="colonies" onclick="switchScreen('colonies', this)">🏙️ Colonies</button>
+                <button class="nav-tab" data-screen="research" onclick="switchScreen('research', this)">🔬 Research</button>
+                <button class="nav-tab" data-screen="map" onclick="switchScreen('map', this)">🗺️ Solar Map</button>
+                <button class="nav-tab" data-screen="missions" onclick="switchScreen('missions', this)">🎯 Missions</button>
+            </div>
+        </div>
+
+        <div class="resources">
+            <div class="resource tooltip" data-tooltip="Used for building and upgrades">
+                <div class="resource-name">Credits</div>
+                <div class="resource-value" id="credits">1000</div>
+            </div>
+            <div class="resource tooltip" data-tooltip="Required for research and missions">
+                <div class="resource-name">Research</div>
+                <div class="resource-value" id="research">50</div>
+            </div>
+            <div class="resource tooltip" data-tooltip="Total population across all colonies">
+                <div class="resource-name">Population</div>
+                <div class="resource-value" id="population">1000</div>
+            </div>
+            <div class="resource tooltip" data-tooltip="Powers your colonies and systems">
+                <div class="resource-name">Energy</div>
+                <div class="resource-value" id="energy">500</div>
+            </div>
+            <div class="resource tooltip" data-tooltip="Political power and expansion capability">
+                <div class="resource-name">Influence</div>
+                <div class="resource-value" id="influence">10</div>
+            </div>
+        </div>
+
+        <!-- Overview Screen -->
+        <div class="screen active" id="overview-screen">
+            <div class="overview-grid">
+                <div class="overview-card">
+                    <h3>📈 Empire Statistics</h3>
+                    <p><strong>Total Colonies:</strong> <span id="total-colonies">1</span></p>
+                    <p><strong>Total Population:</strong> <span id="total-population">1,000</span></p>
+                    <p><strong>Income per Cycle:</strong> <span id="income-rate">50</span> credits</p>
+                    <p><strong>Research Rate:</strong> <span id="research-rate">1</span> points/cycle</p>
+                    <p><strong>Energy Generation:</strong> <span id="energy-rate">100</span>/cycle</p>
+                </div>
+                
+                <div class="overview-card">
+                    <h3>📰 Recent Activity</h3>
+                    <div id="activity-log">
+                        <p>• Welcome to Solar Colonies!</p>
+                        <p>• Begin your expansion across the solar system</p>
+                        <p>• Build colonies and research new technologies</p>
+                    </div>
+                </div>
+                
+                <div class="overview-card">
+                    <h3>🏆 Achievements</h3>
+                    <div id="achievements">
+                        <p>🥇 First Colony Established</p>
+                        <p>🔓 Expand to unlock more achievements!</p>
+                    </div>
+                </div>
+                
+                <div class="overview-card">
+                    <h3>⚡ Quick Actions</h3>
+                    <button class="btn" onclick="doResearch('basic_mining')" style="width: 100%; margin-bottom: 12px;">
+                        🔬 Quick Research (10 RP)
+                    </button>
+                    <button class="btn expedition" onclick="doExpedition()" style="width: 100%; margin-bottom: 12px;">
+                        🚀 Launch Expedition (25 RP)
+                    </button>
+                    <button class="btn success" onclick="collectAllResources()" style="width: 100%;">
+                        💰 Collect All Resources
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Colonies Screen -->
+        <div class="screen" id="colonies-screen">
+            <div style="margin-bottom: 25px; text-align: center;">
+                <button class="btn" onclick="buildDomeCity()" style="margin: 0 8px 10px;">
+                    🏙️ Build Dome City (500 Credits)
+                </button>
+                <button class="btn" onclick="buildAsteroid()" style="margin: 0 8px 10px;">
+                    🪨 Build Asteroid Base (300 Credits)
+                </button>
+                <button class="btn" onclick="buildDomeColony()" style="margin: 0 8px 10px;">
+                    🏘️ Build Dome Colony (200 Credits)
+                </button>
+            </div>
+            <div class="colonies-container" id="colonies-container">
+                <!-- Colonies will be populated here -->
+            </div>
+        </div>
+
+        <!-- Research Screen -->
+        <div class="screen" id="research-screen">
+            <div class="research-grid">
+                <div class="research-tree">
+                    <h3>🧬 Research Tree</h3>
+                    <div id="research-items">
+                        <!-- Research items will be populated here -->
+                    </div>
+                </div>
+                <div>
+                    <div class="overview-card">
+                        <h3>🔬 Current Research</h3>
+                        <div id="current-research">
+                            <p>No active research projects</p>
+                        </div>
+                    </div>
+                    <div class="overview-card" style="margin-top: 25px;">
+                        <h3>📊 Research Statistics</h3>
+                        <p><strong>Completed:</strong> <span id="completed-research">0</span></p>
+                        <p><strong>Available:</strong> <span id="available-research">3</span></p>
+                        <p><strong>Research Rate:</strong> <span id="research-generation">1</span>/cycle</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Map Screen -->
+        <div class="screen" id="map-screen">
+            <h3 style="margin-bottom: 25px; text-align: center; color: #74b9ff; font-family: 'Orbitron', monospace;">
+                🌌 Solar System Command Map
+            </h3>
+            <div class="solar-system">
+                <div class="sun"></div>
+                <div class="planet earth tooltip" onclick="selectPlanet('earth')" data-tooltip="Earth - Humanity's Homeworld"></div>
+                <div class="planet mars tooltip" onclick="selectPlanet('mars')" data-tooltip="Mars - The Red Planet"></div>
+                <div class="planet jupiter tooltip" onclick="selectPlanet('jupiter')" data-tooltip="Jupiter System - Gas Giant & Moons"></div>
+                <!-- Colony markers will be added dynamically -->
+            </div>
+            <div class="overview-card" style="margin-top: 25px;">
+                <h3 id="selected-planet-title">🌍 Earth</h3>
+                <div id="selected-planet-info">
+                    <p>Humanity's homeworld and the center of your growing empire.</p>
+                    <p><strong>Colonies:</strong> 1 Primary Station</p>
+                    <p><strong>Population:</strong> 1,000</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Missions Screen -->
+        <div class="screen" id="missions-screen">
+            <div class="missions-grid" id="missions-container">
+                <!-- Missions will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <div class="notifications" id="notifications"></div>
+
+    <script>
+        // Game state
+        let gameState = {
+            credits: 1000,
+            research: 50,
+            population: 1000,
+            energy: 500,
+            influence: 10,
+            colonies: [],
+            missions: [],
+            completedResearch: [],
+            availableResearch: ['basic_mining', 'energy_efficiency', 'population_growth'],
+            achievements: ['first_colony'],
+            activityLog: [],
+            currentScreen: 'overview'
+        };
+
+        // Research tree data
+        const researchTree = {
+            basic_mining: {
+                name: 'Basic Mining Operations',
+                cost: 25,
+                description: 'Improve resource extraction efficiency by 15%',
+                prerequisites: [],
+                unlocks: ['advanced_mining', 'asteroid_processing'],
+                icon: '⛏️'
+            },
+            energy_efficiency: {
+                name: 'Energy Efficiency',
+                cost: 30,
+                description: 'Reduce energy consumption and increase generation by 20%',
+                prerequisites: [],
+                unlocks: ['solar_arrays', 'fusion_power'],
+                icon: '⚡'
+            },
+            population_growth: {
+                name: 'Population Management',
+                cost: 35,
+                description: 'Increase population growth rate by 50%',
+                prerequisites: [],
+                unlocks: ['urban_planning', 'life_support'],
+                icon: '👥'
+            },
+            advanced_mining: {
+                name: 'Advanced Deep Mining',
+                cost: 50,
+                description: 'Unlock deep space mining operations and rare resources',
+                prerequisites: ['basic_mining'],
+                unlocks: ['quantum_extraction'],
+                icon: '🔬'
+            },
+            solar_arrays: {
+                name: 'Massive Solar Arrays',
+                cost: 60,
+                description: 'Deploy huge solar collectors for massive energy gains',
+                prerequisites: ['energy_efficiency'],
+                unlocks: ['dyson_sphere'],
+                icon: '☀️'
+            },
+            urban_planning: {
+                name: 'Advanced Urban Planning',
+                cost: 45,
+                description: 'Optimize colony layouts for better efficiency',
+                prerequisites: ['population_growth'],
+                unlocks: [],
+                icon: '🏗️'
+            }
+        };
+
+        // Colony types and their properties
+        const colonyTypes = {
+            primary: { 
+                maxPop: 20000000, 
+                buildCost: 0, 
+                name: 'Primary Station', 
+                emoji: '🏢',
+                description: 'The heart of your space empire'
+            },
+            domeCity: { 
+                maxPop: 50000, 
+                buildCost: 500, 
+                name: 'Dome City', 
+                emoji: '🏙️',
+                description: 'Large urban centers under protective domes'
+            },
+            domeColony: { 
+                maxPop: 10000, 
+                buildCost: 200, 
+                name: 'Dome Colony', 
+                emoji: '🏘️',
+                description: 'Smaller residential settlements'
+            },
+            asteroid: { 
+                maxPop: 50000, 
+                buildCost: 300, 
+                name: 'Asteroid Base', 
+                emoji: '🪨',
+                description: 'Mining operations on space rocks'
+            }
+        };
+
+        // Initialize the game
+        function initGame() {
+            // Create initial primary station
+            gameState.colonies.push({
+                id: 1,
+                name: 'Earth Station Alpha',
+                type: 'primary',
+                population: 1000,
+                energy: 100,
+                credits: 50,
+                level: 1,
+                planet: 'earth'
+            });
+
+            generateStars();
+            generateParticles();
+            updateAllDisplays();
+            generateMissions();
+            updateResearchDisplay();
+            
+            // Start resource generation
+            setInterval(generateResources, 3000);
+            
+            // Add initial log entry
+            addToActivityLog('🚀 Welcome to Solar Colonies! Begin your expansion across the solar system.');
+        }
+
+        function generateStars() {
+            const starsContainer = document.getElementById('stars');
+            const starTypes = ['small', 'medium', 'large'];
+            
+            for (let i = 0; i < 200; i++) {
+                const star = document.createElement('div');
+                const type = starTypes[Math.floor(Math.random() * starTypes.length)];
+                star.className = `star ${type}`;
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                star.style.animationDuration = (2 + Math.random() * 2) + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        function generateParticles() {
+            const particlesContainer = document.getElementById('particles');
+            
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = '100%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (4 + Math.random() * 4) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        function switchScreen(screenName, buttonElement) {
+            // Update nav tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            if (buttonElement && buttonElement.classList) {
+                buttonElement.classList.add('active');
+            }
+
+            // Update screens
+            document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+            const screenEl = document.getElementById(screenName + '-screen');
+            if (screenEl) screenEl.classList.add('active');
+
+            gameState.currentScreen = screenName;
+
+            // Update specific screen content
+            if (screenName === 'colonies') updateColoniesDisplay();
+            if (screenName === 'map') updateMapDisplay();
+            if (screenName === 'missions') updateMissionsDisplay();
+            if (screenName === 'research') updateResearchDisplay();
+        }
+
+        function updateAllDisplays() {
+            updateResourcesDisplay();
+            updateOverviewDisplay();
+            updateColoniesDisplay();
+            updateMapDisplay();
+            updateMissionsDisplay();
+            updateResearchDisplay();
+        }
+
+        function updateResearchDisplay() {
+            const container = document.getElementById('research-items');
+            if (!container) return;
+
+            // Show available research items
+            const available = gameState.availableResearch.slice();
+            // Also include unlocked items from researchTree if present
+            const itemsHtml = available.map(id => {
+                const item = researchTree[id];
+                if (!item) return '';
+                const locked = item.prerequisites && item.prerequisites.some(p => !gameState.completedResearch.includes(p));
+                return `
+                    <div class="research-item ${locked ? 'locked' : ''}" ${locked ? '' : `onclick="doResearch('${id}')"`}>
+                        <div class="research-title">${item.icon} ${item.name}</div>
+                        <div class="research-cost">Cost: ${item.cost} RP</div>
+                        <p style="margin-top:8px;color:#b3b3cc">${item.description}</p>
+                    </div>
+                `;
+            }).join('') || '<p>No available research</p>';
+
+            container.innerHTML = itemsHtml;
+
+            // Update research stats
+            const currentResearchEl = document.getElementById('current-research');
+            if (currentResearchEl) {
+                currentResearchEl.innerHTML = gameState.completedResearch.length > 0
+                    ? `<p>Completed Research: ${gameState.completedResearch.length}</p><p>${gameState.completedResearch.map(id => researchTree[id] ? researchTree[id].name : id).join(', ')}</p>`
+                    : '<p>No active research projects</p>';
+            }
+
+            const completedEl = document.getElementById('completed-research');
+            if (completedEl) completedEl.textContent = gameState.completedResearch.length;
+            const availableEl = document.getElementById('available-research');
+            if (availableEl) availableEl.textContent = gameState.availableResearch.length;
+            const generationEl = document.getElementById('research-generation');
+            if (generationEl) generationEl.textContent = Math.floor(gameState.colonies.length / 2) + 1;
+        }
+
+        function updateResourcesDisplay() {
+            document.getElementById('credits').textContent = gameState.credits.toLocaleString();
+            document.getElementById('research').textContent = gameState.research;
+            document.getElementById('population').textContent = gameState.population.toLocaleString();
+            document.getElementById('energy').textContent = gameState.energy.toLocaleString();
+            document.getElementById('influence').textContent = gameState.influence;
+        }
+
+        function updateOverviewDisplay() {
+            document.getElementById('total-colonies').textContent = gameState.colonies.length;
+            document.getElementById('total-population').textContent = gameState.population.toLocaleString();
+            
+            const incomeRate = gameState.colonies.reduce((sum, colony) => sum + (colony.credits * colony.level), 0);
+            document.getElementById('income-rate').textContent = incomeRate;
+            
+            document.getElementById('research-rate').textContent = Math.floor(gameState.colonies.length / 2) + 1;
+            
+            const energyRate = gameState.colonies.reduce((sum, colony) => sum + (colony.energy * colony.level), 0);
+            document.getElementById('energy-rate').textContent = energyRate;
+            
+            // Update activity log
+            const activityContainer = document.getElementById('activity-log');
+            const recentActivities = gameState.activityLog.slice(-3);
+            activityContainer.innerHTML = recentActivities.length > 0 
+                ? recentActivities.map(entry => `<p>• ${entry}</p>`).join('')
+                : '<p>• No recent activity</p>';
+            
+            // Update achievements
+            const achievementsContainer = document.getElementById('achievements');
+            const achievementTexts = {
+                'first_colony': '🏆 First Colony Established',
+                'population_1k': '👥 Population Milestone: 1K',
+                'population_10k': '👥 Population Milestone: 10K',
+                'population_100k': '👥 Population Milestone: 100K',
+                'research_master': '🔬 Research Master (5+ completed)',
+                'wealthy': '💰 Wealthy Empire (10K+ credits)',
+                'energy_tycoon': '⚡ Energy Tycoon (5K+ energy)',
+                'influence_broker': '🎭 Political Influence (50+ influence)'
+            };
+            
+            const achievementList = gameState.achievements
+                .map(id => `<p>${achievementTexts[id] || id}</p>`)
+                .join('');
+                
+            achievementsContainer.innerHTML = achievementList || '<p>🔓 Expand to unlock achievements!</p>';
+        }
+
+        function updateColoniesDisplay() {
+            const container = document.getElementById('colonies-container');
+            container.innerHTML = '';
+            
+            gameState.colonies.forEach(colony => {
+                const div = document.createElement('div');
+                div.className = `colony-card ${colony.type}`;
+                
+                const populationPercent = (colony.population / colonyTypes[colony.type].maxPop) * 100;
+                
+                div.innerHTML = `
+                    <div class="colony-image ${colony.type}">
+                        ${colonyTypes[colony.type].emoji}
+                    </div>
+                    <div class="colony-header">
+                        <div class="colony-name">${colony.name}</div>
+                        <div class="colony-type">Level ${colony.level}</div>
+                    </div>
+                    <p style="margin-bottom: 15px; color: #b3b3cc; font-size: 0.9em;">
+                        ${colonyTypes[colony.type].description}
+                    </p>
+                    <div class="colony-stats">
+                        <div class="stat tooltip" data-tooltip="Current population / Maximum capacity">
+                            <div class="stat-value">${colony.population.toLocaleString()}</div>
+                            <div class="stat-label">Population</div>
+                        </div>
+                        <div class="stat tooltip" data-tooltip="Credits generated per cycle">
+                            <div class="stat-value">+${colony.credits * colony.level}</div>
+                            <div class="stat-label">Income</div>
+                        </div>
+                        <div class="stat tooltip" data-tooltip="Energy generated per cycle">
+                            <div class="stat-value">+${colony.energy * colony.level}</div>
+                            <div class="stat-label">Energy</div>
+                        </div>
+                        <div class="stat tooltip" data-tooltip="Population capacity utilization">
+                            <div class="stat-value">${populationPercent.toFixed(1)}%</div>
+                            <div class="stat-label">Capacity</div>
+                        </div>
+                    </div>
+                    <button class="btn" onclick="upgradeColony(${colony.id})" style="width: 100%; margin-top: 15px;">
+                        ⬆️ Upgrade Colony (${colony.level * 100} Credits)
+                    </button>
+                `;
+                
+                container.appendChild(div);
+            });
+        }
+
+        function doResearch(researchId) {
+            const research = researchTree[researchId];
+            if (!research) return addToActivityLog(`⚠️ Unknown research: ${researchId}`);
+            if (gameState.research >= research.cost) {
+                gameState.research -= research.cost;
+                if (!gameState.completedResearch.includes(researchId)) {
+                    gameState.completedResearch.push(researchId);
+                }
+                gameState.availableResearch = gameState.availableResearch.filter(id => id !== researchId);
+                research.unlocks.forEach(unlockedId => {
+                    if (!gameState.availableResearch.includes(unlockedId) && !gameState.completedResearch.includes(unlockedId)) {
+                        gameState.availableResearch.push(unlockedId);
+                    }
+                });
+                addToActivityLog(`🔬 Research completed: ${research.name}`);
+                updateAllDisplays();
+            } else {
+                addToActivityLog(`❌ Not enough research points for ${research.name}`);
+            }
+        }
+
+        function doExpedition() {
+            if (gameState.research >= 25) {
+                gameState.research -= 25;
+                const rewards = ['credits', 'research', 'influence'];
+                const reward = rewards[Math.floor(Math.random() * rewards.length)];
+                const amount = Math.floor(Math.random() * 50) + 10;
+                gameState[reward] += amount;
+                addToActivityLog(`🚀 Expedition returned with ${amount} ${reward}`);
+                updateAllDisplays();
+            }
+        }
+
+        function collectAllResources() {
+            let totalCredits = 0;
+            let totalEnergy = 0;
+            gameState.colonies.forEach(colony => {
+                totalCredits += colony.credits * colony.level;
+                totalEnergy += colony.energy * colony.level;
+            });
+            gameState.credits += totalCredits;
+            gameState.energy += totalEnergy;
+            addToActivityLog(`💰 Collected ${totalCredits} credits and ${totalEnergy} energy`);
+            updateAllDisplays();
+        }
+
+        function buildColony(type) {
+            const colony = colonyTypes[type];
+            if (gameState.credits >= colony.buildCost) {
+                gameState.credits -= colony.buildCost;
+                const newColony = {
+                    id: gameState.colonies.length + 1,
+                    name: `${colony.name} ${gameState.colonies.length + 1}`,
+                    type: type,
+                    population: 100,
+                    energy: 10,
+                    credits: 5,
+                    level: 1,
+                    planet: 'mars' // Default to Mars for now
+                };
+                gameState.colonies.push(newColony);
+                gameState.population += 100;
+                addToActivityLog(`🏙️ New ${colony.name} established!`);
+                updateAllDisplays();
+            }
+        }
+
+        function buildDomeCity() {
+            buildColony('domeCity');
+        }
+
+        function buildAsteroid() {
+            buildColony('asteroid');
+        }
+
+        function buildDomeColony() {
+            buildColony('domeColony');
+        }
+
+        function selectPlanet(planetName) {
+            const planetData = {
+                earth: {
+                    title: '🌍 Earth',
+                    info: '<p>Humanity\'s homeworld and the center of your growing empire.</p><p><strong>Colonies:</strong> 1 Primary Station</p><p><strong>Population:</strong> 1,000</p>'
+                },
+                mars: {
+                    title: '🪐 Mars',
+                    info: '<p>The first frontier for expansion, rich in minerals.</p><p><strong>Colonies:</strong> 0</p><p><strong>Population:</strong> 0</p>'
+                },
+                jupiter: {
+                    title: '🌌 Jupiter',
+                    info: '<p>A gas giant with many moons, a source of immense energy.</p><p><strong>Colonies:</strong> 0</p><p><strong>Population:</strong> 0</p>'
+                }
+            };
+            document.getElementById('selected-planet-title').innerHTML = planetData[planetName].title;
+            document.getElementById('selected-planet-info').innerHTML = planetData[planetName].info;
+        }
+
+        function generateMissions() {
+            const missionTypes = ['survey', 'mining', 'energy', 'exploration', 'alien'];
+            for (let i = 0; i < 5; i++) {
+                const type = missionTypes[Math.floor(Math.random() * missionTypes.length)];
+                gameState.missions.push({
+                    id: i + 1,
+                    type: type,
+                    title: `${type.charAt(0).toUpperCase() + type.slice(1)} Mission`,
+                    difficulty: ['easy', 'medium', 'hard', 'expert'][Math.floor(Math.random() * 4)],
+                    rewards: {
+                        credits: Math.floor(Math.random() * 500) + 100,
+                        research: Math.floor(Math.random() * 50) + 10
+                    },
+                    progress: 0,
+                    completed: false
+                });
+            }
+        }
+
+        function updateMapDisplay() {
+            const solarSystem = document.querySelector('.solar-system');
+            document.querySelectorAll('.colony-marker').forEach(marker => marker.remove());
+            gameState.colonies.forEach(colony => {
+                if (colony.planet && colony.planet !== 'earth') {
+                    const planetElement = document.querySelector(`.planet.${colony.planet}`);
+                    if (!planetElement) return; // skip if planet not found in DOM
+                    const marker = document.createElement('div');
+                    marker.className = 'colony-marker';
+                    marker.style.top = `${planetElement.offsetTop + 10}px`;
+                    marker.style.left = `${planetElement.offsetLeft + 10}px`;
+                    solarSystem.appendChild(marker);
+                }
+            });
+        }
+
+        function updateMissionsDisplay() {
+            const container = document.getElementById('missions-container');
+            container.innerHTML = '';
+            gameState.missions.forEach(mission => {
+                const div = document.createElement('div');
+                div.className = `mission-card ${mission.completed ? 'completed' : ''}`;
+                div.innerHTML = `
+                    <div class="mission-header">
+                        <div class="mission-title">${mission.title}</div>
+                        <div class="mission-difficulty ${mission.difficulty}">${mission.difficulty}</div>
+                    </div>
+                    <div class="mission-image ${mission.type}"></div>
+                    <div class="mission-rewards">
+                        <div class="reward">💰 ${mission.rewards.credits}</div>
+                        <div class="reward">🔬 ${mission.rewards.research}</div>
+                    </div>
+                    <div class="mission-progress">
+                        <div class="mission-progress-fill" style="width: ${mission.progress}%;"></div>
+                    </div>
+                    <button class="btn" onclick="startMission(${mission.id})" ${mission.completed ? 'disabled' : ''}>
+                        ${mission.completed ? 'Completed' : 'Start Mission'}
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function generateResources() {
+            let creditIncrease = 0;
+            let energyIncrease = 0;
+            let researchIncrease = 0;
+            gameState.colonies.forEach(colony => {
+                creditIncrease += colony.credits * colony.level;
+                energyIncrease += colony.energy * colony.level;
+            });
+            researchIncrease = Math.floor(gameState.colonies.length / 2) + 1;
+            gameState.credits += creditIncrease;
+            gameState.energy += energyIncrease;
+            gameState.research += researchIncrease;
+            updateAllDisplays();
+        }
+
+        function addToActivityLog(message) {
+            gameState.activityLog.push(message);
+            if (gameState.activityLog.length > 5) {
+                gameState.activityLog.shift();
+            }
+            updateOverviewDisplay();
+        }
+
+        function upgradeColony(colonyId) {
+            const colony = gameState.colonies.find(c => c.id === colonyId);
+            const cost = colony.level * 100;
+            if (gameState.credits >= cost) {
+                gameState.credits -= cost;
+                colony.level++;
+                colony.population += 100 * colony.level;
+                gameState.population += 100 * colony.level;
+                addToActivityLog(`⬆️ ${colony.name} upgraded to level ${colony.level}`);
+                updateAllDisplays();
+            }
+        }
+
+        function startMission(missionId) {
+            const mission = gameState.missions.find(m => m.id === missionId);
+            if (!mission.completed) {
+                mission.progress = 100;
+                mission.completed = true;
+                gameState.credits += mission.rewards.credits;
+                gameState.research += mission.rewards.research;
+                addToActivityLog(`🎯 Mission completed: ${mission.title}`);
+                updateAllDisplays();
+            }
+        }
+        // Initialize the game when the page loads
+        initGame();
+    </script>
+</body>
+</html>
+
